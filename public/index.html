@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS Bot AI - Toko Kita | Customer Service Assistant</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            salt: {
+              50: '#f3fbf7',
+              100: '#e1f3ea',
+              200: '#c7e7d7',
+              300: '#a9d8c0',
+              400: '#8fc9ad',
+              500: '#6fba96',
+              600: '#4f9f79',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Soft Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f3fbf7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c7e7d7;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a9d8c0;
+    }
+    .soft-card {
+      background: #ffffff;
+      border: 1px solid #e1f3ea;
+      box-shadow: 0 4px 20px -2px rgba(111, 186, 150, 0.08);
+    }
+    .soft-input {
+      background: #ffffff;
+      border: 1px solid #c7e7d7;
+    }
+    .soft-input:focus {
+      border-color: #8fc9ad;
+      box-shadow: 0 0 0 3px rgba(143, 201, 173, 0.18);
+    }
+    .chat-bubble-user {
+      background: linear-gradient(135deg, #8fc9ad 0%, #6fba96 100%);
+      color: #ffffff;
+    }
+    .chat-bubble-bot {
+      background: #f3fbf7;
+      border: 1px solid #e1f3ea;
+      color: #334155;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50/60 via-white to-emerald-50/40 text-slate-700 font-sans min-h-screen flex flex-col justify-between selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-emerald-100 px-4 py-3 shadow-sm shadow-emerald-100/30">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="relative">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-300 to-emerald-400 flex items-center justify-center shadow-sm shadow-emerald-200">
+            <span class="text-white text-xl" aria-label="pita">🎀</span>
+          </div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 border-2 border-white rounded-full"></span>
+        </div>
+        <div>
+          <h1 class="font-bold text-base md:text-lg text-slate-800 flex items-center gap-2">
+            CS Bot AI <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Toko Kita</span>
+          </h1>
+          <p class="text-xs text-slate-500">Asisten Customer Service Ramah & Cerdas</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="btn-toggle-history" class="px-3.5 py-2 text-xs font-medium rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i>
+          <span>Riwayat Chat</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl w-full mx-auto p-4 md:p-6 flex-1 grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+    <!-- LEFT COLUMN: PRODUCTS CATALOG & CONTROLS -->
+    <aside class="lg:col-span-1 space-y-4">
+      <!-- CONSENT TOGGLE CARD -->
+      <div class="soft-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-shield-cat text-emerald-600"></i>
+            <span class="text-xs font-semibold text-slate-800">Simpan Riwayat Chat</span>
+          </div>
+          <!-- Toggle Switch -->
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="consent-toggle" class="sr-only peer" checked>
+            <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-400"></div>
+          </label>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Aktifkan untuk mengizinkan percakapan disimpan ke database riwayat (*message history*).
+        </p>
+        <div id="consent-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Riwayat aktif disimpan</span>
+        </div>
+      </div>
+
+      <!-- PRODUCT CATALOG QUICK VIEW -->
+      <div class="soft-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-emerald-100 pb-2">
+          <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-bag-shopping text-emerald-500"></i> Katalog Produk
+          </h2>
+          <button id="btn-refresh-products" class="text-slate-400 hover:text-emerald-600 text-xs transition">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+        <div id="products-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+          <!-- Dynamic product items loaded here -->
+          <div class="animate-pulse text-xs text-slate-400">Memuat daftar produk...</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT COLUMN: CHAT WINDOW -->
+    <section class="lg:col-span-3 flex flex-col soft-card rounded-2xl overflow-hidden h-[600px]">
+      
+      <!-- CHAT HEADER -->
+      <div class="bg-emerald-50/70 border-b border-emerald-100 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span class="text-xs font-semibold text-slate-700">Percakapan CS Bot AI</span>
+        </div>
+        <button id="btn-clear-chat" class="text-xs text-slate-400 hover:text-emerald-600 transition flex items-center gap-1">
+          <i class="fa-solid fa-trash-can"></i> Bersihkan
+        </button>
+      </div>
+
+      <!-- MESSAGES DISPLAY CONTAINER -->
+      <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 bg-white/50">
+        <!-- Default Welcome Message -->
+        <div class="flex gap-3 max-w-[85%]">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-robot text-emerald-600 text-xs"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="chat-bubble-bot rounded-2xl rounded-tl-sm p-3.5 text-xs md:text-sm leading-relaxed shadow-sm shadow-emerald-100/40">
+              Halo! 🎀 Selamat datang di <strong>Toko Kita</strong>. Ada yang bisa saya bantu terkait produk, stok, atau harga hari ini?
+            </div>
+            <span class="text-[10px] text-slate-400 px-1">CS Bot</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUGGESTION CHIPS -->
+      <div class="px-4 py-2.5 bg-emerald-50/40 border-t border-emerald-100 flex items-center gap-2 overflow-x-auto text-xs whitespace-nowrap">
+        <span class="text-emerald-700 font-medium text-[11px]"><i class="fa-solid fa-sparkles text-emerald-500"></i> Rekomendasi:</span>
+        <button class="chip-btn px-3 py-1 rounded-full bg-white hover:bg-emerald-100 border border-emerald-200 text-slate-700 text-[11px] transition shadow-2xs">
+          Berapa harga kaos polos?
+        </button>
+        <button class="chip-btn px-3 py-1 rounded-full bg-white hover:bg-emerald-100 border border-emerald-200 text-slate-700 text-[11px] transition shadow-2xs">
+          Produk apa saja yang ready stok?
+        </button>
+        <button class="chip-btn px-3 py-1 rounded-full bg-white hover:bg-emerald-100 border border-emerald-200 text-slate-700 text-[11px] transition shadow-2xs">
+          Sepatu sneakers ukurannya berapa?
+        </button>
+      </div>
+
+      <!-- CHAT INPUT FORM -->
+      <form id="chat-form" class="p-3 bg-white border-t border-emerald-100 flex items-center gap-2">
+        <input type="text" id="chat-input" placeholder="Tanyakan seputar produk toko di sini..." 
+               class="flex-1 soft-input rounded-xl px-4 py-3 text-xs md:text-sm text-slate-800 placeholder-slate-400 focus:outline-none transition" required>
+        <button type="submit" id="btn-send" class="px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-500 text-white font-medium text-xs md:text-sm shadow-sm shadow-emerald-200 transition flex items-center gap-2">
+          <span>Kirim</span>
+          <i class="fa-solid fa-paper-plane text-xs"></i>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- MODAL: HISTORY DRAWER -->
+  <div id="history-modal" class="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="soft-card rounded-2xl w-full max-w-2xl overflow-hidden shadow-xl flex flex-col max-h-[85vh]">
+      <div class="bg-emerald-50 px-5 py-4 border-b border-emerald-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-box-archive text-emerald-600"></i>
+          <h3 class="font-bold text-sm text-slate-800">Riwayat Percakapan Tersimpan</h3>
+        </div>
+        <button id="btn-close-modal" class="text-slate-400 hover:text-slate-600 text-sm">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="history-list-container" class="p-4 overflow-y-auto space-y-3 flex-1 bg-white">
+        <div class="text-center py-8 text-xs text-slate-400">Memuat riwayat percakapan...</div>
+      </div>
+      <div class="bg-emerald-50/60 p-3 border-t border-emerald-100 text-right">
+        <button id="btn-close-modal-footer" class="px-4 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT APP LOGIC -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const chatMessages = document.getElementById('chat-messages');
+      const chatForm = document.getElementById('chat-form');
+      const chatInput = document.getElementById('chat-input');
+      const consentToggle = document.getElementById('consent-toggle');
+      const consentBadge = document.getElementById('consent-status-badge');
+      const productsList = document.getElementById('products-list');
+      const btnRefreshProducts = document.getElementById('btn-refresh-products');
+      const btnToggleHistory = document.getElementById('btn-toggle-history');
+      const historyModal = document.getElementById('history-modal');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+      const btnCloseModalFooter = document.getElementById('btn-close-modal-footer');
+      const historyListContainer = document.getElementById('history-list-container');
+      const btnClearChat = document.getElementById('btn-clear-chat');
+
+      // Update Consent Status Badge
+      consentToggle.addEventListener('change', () => {
+        if (consentToggle.checked) {
+          consentBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5';
+          consentBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Riwayat aktif disimpan</span>';
+        } else {
+          consentBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5';
+          consentBadge.innerHTML = '<i class="fa-solid fa-circle-minus"></i><span>Riwayat TIDAK disimpan</span>';
+        }
+      });
+
+      // Load products list from API
+      async function loadProducts() {
+        try {
+          const res = await fetch('/api/products');
+          const result = await res.json();
+          if (result.success && result.data) {
+            if (result.data.length === 0) {
+              productsList.innerHTML = '<p class="text-xs text-slate-400">Belum ada produk.</p>';
+              return;
+            }
+            productsList.innerHTML = result.data.map(p => `
+              <div class="p-2.5 rounded-xl bg-emerald-50/40 border border-emerald-100 hover:border-emerald-300 transition">
+                <div class="flex justify-between items-start">
+                  <h4 class="text-xs font-semibold text-slate-800">${p.name}</h4>
+                  <span class="text-[11px] font-bold text-emerald-700">Rp${Number(p.price).toLocaleString('id-ID')}</span>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1 line-clamp-1">${p.description || '-'}</p>
+                <div class="mt-1.5 flex justify-between items-center text-[10px]">
+                  <span class="text-slate-400">Stok: ${p.stock}</span>
+                  <button onclick="askAboutProduct('${p.name}')" class="text-emerald-600 font-medium hover:underline">Tanya ini</button>
+                </div>
+              </div>
+            `).join('');
+          }
+        } catch (err) {
+          productsList.innerHTML = '<p class="text-xs text-rose-500">Gagal memuat produk.</p>';
+        }
+      }
+
+      window.askAboutProduct = (productName) => {
+        chatInput.value = `Apakah produk "${productName}" ready stok dan berapa harganya?`;
+        chatInput.focus();
+      };
+
+      btnRefreshProducts.addEventListener('click', loadProducts);
+
+      // Append user message to chat UI
+      function appendUserMessage(text) {
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const div = document.createElement('div');
+        div.className = 'flex gap-3 max-w-[85%] ml-auto justify-end';
+        div.innerHTML = `
+          <div class="space-y-1 text-right">
+            <div class="chat-bubble-user rounded-2xl rounded-tr-sm p-3.5 text-xs md:text-sm leading-relaxed text-left shadow-sm shadow-emerald-100">
+              ${escapeHtml(text)}
+            </div>
+            <span class="text-[10px] text-slate-400 px-1">${timeStr}</span>
+          </div>
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-user text-emerald-600 text-xs"></i>
+          </div>
+        `;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // Append bot message to chat UI
+      function appendBotMessage(text, historySaved = false) {
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const div = document.createElement('div');
+        div.className = 'flex gap-3 max-w-[85%]';
+        div.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-robot text-emerald-600 text-xs"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="chat-bubble-bot rounded-2xl rounded-tl-sm p-3.5 text-xs md:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap shadow-sm shadow-emerald-50">
+              ${escapeHtml(text)}
+            </div>
+            <div class="flex items-center gap-2 px-1">
+              <span class="text-[10px] text-slate-400">${timeStr}</span>
+              ${historySaved ? '<span class="text-[10px] text-emerald-700 font-medium"><i class="fa-solid fa-bookmark mr-0.5"></i> Tersimpan</span>' : ''}
+            </div>
+          </div>
+        `;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // Add typing indicator
+      function showTypingIndicator() {
+        const div = document.createElement('div');
+        div.id = 'typing-indicator';
+        div.className = 'flex gap-3 max-w-[85%]';
+        div.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-robot text-emerald-600 text-xs"></i>
+          </div>
+          <div class="chat-bubble-bot rounded-2xl rounded-tl-sm p-3.5 text-xs text-slate-500 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-bounce"></span>
+            <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-bounce [animation-delay:0.2s]"></span>
+            <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-bounce [animation-delay:0.4s]"></span>
+            <span class="ml-1 text-[11px] text-slate-500">CS Bot sedang mengetik...</span>
+          </div>
+        `;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function removeTypingIndicator() {
+        const ind = document.getElementById('typing-indicator');
+        if (ind) ind.remove();
+      }
+
+      // Handle chat submit
+      chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const message = chatInput.value.trim();
+        if (!message) return;
+
+        appendUserMessage(message);
+        chatInput.value = '';
+        showTypingIndicator();
+
+        const saveHistory = consentToggle.checked;
+
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, saveHistory })
+          });
+          const result = await res.json();
+          removeTypingIndicator();
+
+          if (result.success && result.data && result.data.reply) {
+            appendBotMessage(result.data.reply, result.data.historySaved);
+          } else {
+            appendBotMessage(result.message || 'Maaf, terjadi kesalahan.');
+          }
+        } catch (err) {
+          removeTypingIndicator();
+          appendBotMessage('Gagal terhubung ke server CS Bot.');
+        }
+      });
+
+      // Quick prompt suggestion chips
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          chatInput.value = btn.innerText.trim();
+          chatForm.dispatchEvent(new Event('submit'));
+        });
+      });
+
+      // Load History Modal
+      async function loadHistory() {
+        historyListContainer.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">Memuat riwayat...</div>';
+        try {
+          const res = await fetch('/api/chat/history');
+          const result = await res.json();
+          if (result.success && result.data) {
+            if (result.data.length === 0) {
+              historyListContainer.innerHTML = `
+                <div class="text-center py-10 space-y-2">
+                  <i class="fa-solid fa-folder-open text-slate-300 text-3xl"></i>
+                  <p class="text-xs text-slate-400">Belum ada riwayat percakapan yang tersimpan.</p>
+                </div>
+              `;
+              return;
+            }
+            historyListContainer.innerHTML = result.data.map(item => `
+              <div class="p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-100 space-y-2">
+                <div class="flex justify-between items-center border-b border-emerald-100 pb-1.5 text-[11px]">
+                  <span class="font-semibold text-emerald-700">ID #${item.id}</span>
+                  <span class="text-slate-400">${new Date(item.createdAt).toLocaleString('id-ID')}</span>
+                </div>
+                <div class="text-xs space-y-1">
+                  <p class="text-slate-700 font-medium"><i class="fa-solid fa-user text-emerald-500 mr-1"></i> ${escapeHtml(item.userMessage)}</p>
+                  <p class="text-slate-600 text-[11px] bg-white p-2.5 rounded-lg border border-emerald-100"><i class="fa-solid fa-robot text-emerald-500 mr-1"></i> ${escapeHtml(item.botResponse)}</p>
+                </div>
+              </div>
+            `).join('');
+          }
+        } catch (err) {
+          historyListContainer.innerHTML = '<p class="text-xs text-rose-500 text-center py-4">Gagal memuat riwayat.</p>';
+        }
+      }
+
+      btnToggleHistory.addEventListener('click', () => {
+        historyModal.classList.remove('hidden');
+        loadHistory();
+      });
+
+      btnCloseModal.addEventListener('click', () => historyModal.classList.add('hidden'));
+      btnCloseModalFooter.addEventListener('click', () => historyModal.classList.add('hidden'));
+      btnClearChat.addEventListener('click', () => {
+        chatMessages.innerHTML = '';
+        appendBotMessage('Layar percakapan dibersihkan. Silakan tanyakan hal lain!');
+      });
+
+      function escapeHtml(text) {
+        return (text || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+      }
+
+      // Initial load
+      loadProducts();
+    });
+  </script>
+</body>
+</html>
